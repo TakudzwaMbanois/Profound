@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Profound — Photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+
+<style>
+/* ── Reset & Base ─────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#050505;
+  --charcoal:#0d0d0d;
+  --card:#111111;
+  --border:rgba(255,255,255,0.07);
+  --white:#f5f5f0;
+  --silver:#a8a8a0;
+  --gold:#c9a84c;
+  --glow:rgba(201,168,76,0.18);
+  --glass:rgba(255,255,255,0.04);
+  --glass-border:rgba(255,255,255,0.10);
+  --ff-display:'Cormorant Garamond',Georgia,serif;
+  --ff-body:'Montserrat',sans-serif;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--ff-body);
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+a{text-decoration:none;color:inherit}
+img{display:block;width:100%;object-fit:cover}
+button{cursor:none;border:none;background:none;font-family:inherit}
+
+/* ── Custom Cursor ────────────────────────────────────────────────── */
+#cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .25s,height .25s,opacity .25s;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(201,168,76,0.6);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform .12s ease,width .3s,height .3s,border-color .3s;
+}
+body:has(a:hover) #cursor,
+body:has(button:hover) #cursor{width:20px;height:20px;opacity:.7}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring{width:54px;height:54px;border-color:var(--gold)}
+
+/* ── Loader ───────────────────────────────────────────────────────── */
+#loader{
+  position:fixed;inset:0;z-index:10000;
+  background:var(--black);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:28px;
+  transition:opacity .8s ease,visibility .8s ease;
+}
+#loader.hidden{opacity:0;visibility:hidden}
+.loader-word{
+  font-family:var(--ff-display);
+  font-size:clamp(2.4rem,6vw,4.5rem);
+  font-weight:300;
+  letter-spacing:.25em;
+  color:var(--white);
+  overflow:hidden;
+}
+.loader-word span{
+  display:inline-block;
+  transform:translateY(110%);
+  animation:loader-rise .9s cubic-bezier(.22,1,.36,1) forwards;
+}
+.loader-word span:nth-child(2){animation-delay:.12s}
+.loader-word span:nth-child(3){animation-delay:.22s}
+.loader-word span:nth-child(4){animation-delay:.32s}
+.loader-word span:nth-child(5){animation-delay:.42s}
+.loader-word span:nth-child(6){animation-delay:.52s}
+.loader-word span:nth-child(7){animation-delay:.62s}
+.loader-word span:nth-child(8){animation-delay:.72s}
+@keyframes loader-rise{to{transform:translateY(0)}}
+.loader-line{
+  width:120px;height:1px;
+  background:rgba(255,255,255,0.12);
+  position:relative;overflow:hidden;
+}
+.loader-line::after{
+  content:'';position:absolute;inset-y:0;left:-100%;width:100%;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  animation:loader-sweep 1.4s .6s ease forwards;
+}
+@keyframes loader-sweep{to{left:200%}}
+.loader-sub{
+  font-size:.65rem;letter-spacing:.4em;color:var(--silver);
+  text-transform:uppercase;
+  opacity:0;animation:fade-in .6s 1s ease forwards;
+}
+@keyframes fade-in{to{opacity:1}}
+
+/* ── Navbar ───────────────────────────────────────────────────────── */
+nav{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%);
+  z-index:1000;width:min(92%,1100px);
+  background:rgba(8,8,8,0.55);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--glass-border);
+  border-radius:60px;
+  padding:14px 30px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:padding .4s,box-shadow .4s;
+}
+nav.scrolled{
+  box-shadow:0 8px 60px rgba(0,0,0,.6),0 0 0 1px rgba(201,168,76,.1);
+}
+.nav-logo{
+  font-family:var(--ff-display);
+  font-size:1.35rem;letter-spacing:.12em;
+  color:var(--white);font-weight:400;
+}
+.nav-logo em{color:var(--gold);font-style:normal}
+.nav-links{display:flex;gap:34px;list-style:none}
+.nav-links a{
+  font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--silver);transition:color .3s;
+}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{
+  font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;
+  border:1px solid rgba(201,168,76,.5);
+  color:var(--gold);padding:9px 22px;border-radius:30px;
+  transition:background .3s,color .3s,box-shadow .3s;
+}
+.nav-cta:hover{
+  background:var(--gold);color:var(--black);
+  box-shadow:0 0 20px var(--glow);
+}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:none}
+.hamburger span{
+  width:22px;height:1px;background:var(--silver);
+  display:block;transition:.3s;transform-origin:center;
+}
+.hamburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.hamburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.mobile-menu{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(5,5,5,.97);
+  backdrop-filter:blur(30px);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:40px;
+  opacity:0;visibility:hidden;transition:.4s;
+}
+.mobile-menu.open{opacity:1;visibility:visible}
+.mobile-menu a{
+  font-family:var(--ff-display);font-size:2.2rem;
+  font-weight:300;letter-spacing:.08em;color:var(--white);
+  transition:color .3s;
+}
+.mobile-menu a:hover{color:var(--gold)}
+
+/* ── Hero ─────────────────────────────────────────────────────────── */
+#hero{
+  position:relative;height:100svh;min-height:600px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background-image:url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=1920&q=85&auto=format&fit=crop');
+  background-size:cover;background-position:center;
+  transform:scale(1.08);
+  animation:subtle-zoom 18s ease-in-out infinite alternate;
+}
+@keyframes subtle-zoom{to{transform:scale(1.0)}}
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(
+    170deg,
+    rgba(5,5,5,.72) 0%,
+    rgba(5,5,5,.45) 50%,
+    rgba(5,5,5,.82) 100%
+  );
+}
+.hero-grain{
+  position:absolute;inset:0;z-index:2;
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat:repeat;background-size:200px 200px;
+}
+/* Ambient floating orbs */
+.orb{
+  position:absolute;border-radius:50%;
+  filter:blur(90px);pointer-events:none;z-index:1;
+}
+.orb-1{
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(201,168,76,.13),transparent 65%);
+  top:-10%;left:-5%;
+  animation:float-1 14s ease-in-out infinite alternate;
+}
+.orb-2{
+  width:380px;height:380px;
+  background:radial-gradient(circle,rgba(180,200,255,.07),transparent 65%);
+  bottom:5%;right:-8%;
+  animation:float-2 18s ease-in-out infinite alternate;
+}
+@keyframes float-1{to{transform:translate(40px,60px)}}
+@keyframes float-2{to{transform:translate(-30px,-50px)}}
+.hero-content{
+  position:relative;z-index:3;
+  text-align:center;padding:0 20px;
+  max-width:900px;
+}
+.hero-label{
+  display:inline-block;
+  font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:28px;
+  opacity:0;transform:translateY(20px);
+  animation:rise .8s .3s cubic-bezier(.22,1,.36,1) forwards;
+}
+.hero-title{
+  font-family:var(--ff-display);
+  font-size:clamp(2.8rem,7.5vw,6.5rem);
+  font-weight:300;line-height:1.08;
+  letter-spacing:.04em;
+  color:var(--white);
+  margin-bottom:28px;
+  opacity:0;transform:translateY(30px);
+  animation:rise .9s .55s cubic-bezier(.22,1,.36,1) forwards;
+}
+.hero-title em{color:var(--gold);font-style:italic}
+.hero-sub{
+  font-size:clamp(.75rem,.95vw,.9rem);
+  letter-spacing:.22em;color:var(--silver);
+  text-transform:uppercase;margin-bottom:50px;
+  opacity:0;transform:translateY(20px);
+  animation:rise .8s .8s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+.hero-btns{
+  display:flex;gap:18px;justify-content:center;flex-wrap:wrap;
+  opacity:0;transform:translateY(20px);
+  animation:rise .8s 1.05s cubic-bezier(.22,1,.36,1) forwards;
+}
+.btn-primary{
+  padding:16px 44px;border-radius:40px;
+  background:var(--gold);color:var(--black);
+  font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;
+  font-weight:500;font-family:var(--ff-body);
+  transition:box-shadow .35s,transform .25s;
+  box-shadow:0 0 30px rgba(201,168,76,.3);
+}
+.btn-primary:hover{
+  box-shadow:0 0 55px rgba(201,168,76,.6);
+  transform:translateY(-2px);
+}
+.btn-outline{
+  padding:15px 44px;border-radius:40px;
+  border:1px solid rgba(255,255,255,.25);
+  color:var(--white);
+  font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;
+  font-weight:400;font-family:var(--ff-body);
+  backdrop-filter:blur(8px);
+  transition:border-color .3s,background .3s,transform .25s;
+}
+.btn-outline:hover{
+  border-color:rgba(255,255,255,.6);
+  background:rgba(255,255,255,.06);
+  transform:translateY(-2px);
+}
+.hero-scroll{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;animation:fade-in .8s 1.6s ease forwards;
+}
+.scroll-label{font-size:.55rem;letter-spacing:.4em;color:var(--silver);text-transform:uppercase}
+.scroll-line{
+  width:1px;height:52px;
+  background:linear-gradient(to bottom,var(--gold),transparent);
+  animation:scroll-pulse 2s 1.8s ease-in-out infinite;
+}
+@keyframes scroll-pulse{
+  0%,100%{transform:scaleY(1);opacity:.8}
+  50%{transform:scaleY(.6);opacity:.4}
+}
+
+/* ── Shared Section Styles ────────────────────────────────────────── */
+section{padding:clamp(80px,10vw,140px) clamp(20px,5vw,60px)}
+.section-tag{
+  font-size:.58rem;letter-spacing:.5em;text-transform:uppercase;
+  color:var(--gold);display:block;margin-bottom:18px;
+}
+.section-title{
+  font-family:var(--ff-display);
+  font-size:clamp(2rem,5vw,3.8rem);
+  font-weight:300;line-height:1.1;letter-spacing:.04em;
+}
+.section-title em{color:var(--gold);font-style:italic}
+.section-sub{
+  font-size:.78rem;letter-spacing:.1em;color:var(--silver);
+  line-height:1.9;margin-top:16px;max-width:500px;
+}
+.reveal{
+  opacity:0;transform:translateY(40px);
+  transition:opacity .9s cubic-bezier(.22,1,.36,1),
+              transform .9s cubic-bezier(.22,1,.36,1);
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.12s}
+.reveal-delay-2{transition-delay:.24s}
+.reveal-delay-3{transition-delay:.36s}
+.reveal-delay-4{transition-delay:.48s}
+
+/* ── Gallery ──────────────────────────────────────────────────────── */
+#gallery{background:var(--charcoal)}
+.gallery-header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  flex-wrap:wrap;gap:20px;margin-bottom:clamp(40px,5vw,70px);
+  max-width:1200px;margin-left:auto;margin-right:auto;
+}
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  grid-template-rows:auto;
+  gap:14px;
+  max-width:1200px;margin:0 auto;
+}
+.gcard{
+  position:relative;overflow:hidden;border-radius:8px;
+  cursor:none;
+}
+.gcard:nth-child(1){grid-column:span 8;grid-row:span 1;aspect-ratio:16/9}
+.gcard:nth-child(2){grid-column:span 4;grid-row:span 1;aspect-ratio:4/5}
+.gcard:nth-child(3){grid-column:span 4;aspect-ratio:4/5}
+.gcard:nth-child(4){grid-column:span 5;aspect-ratio:4/3}
+.gcard:nth-child(5){grid-column:span 3;aspect-ratio:3/4}
+.gcard img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .75s cubic-bezier(.22,1,.36,1),filter .5s;
+  filter:brightness(.82) saturate(.85);
+}
+.gcard:hover img{transform:scale(1.06);filter:brightness(.9) saturate(1)}
+.gcard-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(5,5,5,.8) 0%,transparent 55%);
+  opacity:0;transition:opacity .4s;
+  display:flex;align-items:flex-end;padding:24px;
+}
+.gcard:hover .gcard-overlay{opacity:1}
+.gcard-label{
+  font-family:var(--ff-display);
+  font-size:1.2rem;letter-spacing:.08em;color:var(--white);
+}
+.gallery-view-all{
+  font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;
+  color:var(--gold);border-bottom:1px solid rgba(201,168,76,.4);
+  padding-bottom:4px;transition:border-color .3s;white-space:nowrap;
+}
+.gallery-view-all:hover{border-color:var(--gold)}
+
+/* ── Services ─────────────────────────────────────────────────────── */
+#services{background:var(--black)}
+.services-inner{max-width:1200px;margin:0 auto}
+.services-header{margin-bottom:clamp(40px,5vw,70px)}
+.services-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;
+}
+.scard{
+  position:relative;overflow:hidden;
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  padding:42px 34px 38px;
+  backdrop-filter:blur(18px);
+  transition:transform .4s cubic-bezier(.22,1,.36,1),
+              border-color .4s,box-shadow .4s;
+  cursor:none;
+}
+.scard::before{
+  content:'';position:absolute;
+  top:-60%;left:-40%;width:180%;height:180%;
+  background:radial-gradient(ellipse,rgba(201,168,76,.07) 0%,transparent 55%);
+  opacity:0;transition:opacity .5s;pointer-events:none;
+}
+.scard:hover{
+  transform:translateY(-8px) rotate(.4deg);
+  border-color:rgba(201,168,76,.3);
+  box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 40px rgba(201,168,76,.06);
+}
+.scard:hover::before{opacity:1}
+.scard-icon{
+  width:52px;height:52px;margin-bottom:28px;
+  border:1px solid rgba(201,168,76,.25);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(201,168,76,.06);
+  transition:background .4s,border-color .4s;
+}
+.scard:hover .scard-icon{background:rgba(201,168,76,.12);border-color:rgba(201,168,76,.5)}
+.scard-icon svg{width:24px;height:24px;stroke:var(--gold);fill:none;stroke-width:1.5}
+.scard-num{
+  position:absolute;top:28px;right:28px;
+  font-family:var(--ff-display);font-size:3rem;
+  color:rgba(255,255,255,.04);font-weight:300;letter-spacing:.04em;
+}
+.scard h3{
+  font-family:var(--ff-display);font-size:1.5rem;
+  font-weight:400;letter-spacing:.05em;margin-bottom:14px;
+}
+.scard p{font-size:.73rem;color:var(--silver);line-height:1.9;letter-spacing:.03em}
+.scard-arrow{
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:26px;font-size:.6rem;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--gold);
+  opacity:0;transform:translateX(-6px);
+  transition:opacity .35s,transform .35s;
+}
+.scard:hover .scard-arrow{opacity:1;transform:translateX(0)}
+.scard-arrow svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ── Stats ────────────────────────────────────────────────────────── */
+#stats{
+  background:var(--charcoal);
+  position:relative;overflow:hidden;
+}
+#stats::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(201,168,76,.06),transparent);
+  pointer-events:none;
+}
+.stats-inner{
+  max-width:1000px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:40px;text-align:center;
+}
+.stat-item{}
+.stat-number{
+  font-family:var(--ff-display);
+  font-size:clamp(3rem,7vw,5.5rem);
+  font-weight:300;letter-spacing:-.01em;
+  color:var(--white);line-height:1;
+}
+.stat-number .stat-plus{color:var(--gold)}
+.stat-label{
+  font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--silver);margin-top:12px;
+}
+.stat-divider{
+  width:30px;height:1px;background:var(--gold);
+  margin:16px auto;opacity:.4;
+}
+
+/* ── Testimonials ─────────────────────────────────────────────────── */
+#testimonials{background:var(--black)}
+.test-inner{max-width:1200px;margin:0 auto}
+.test-header{margin-bottom:clamp(40px,5vw,70px)}
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.tcard{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-radius:16px;padding:38px 34px;
+  backdrop-filter:blur(18px);
+  transition:border-color .4s,transform .4s;
+  cursor:none;
+}
+.tcard:hover{
+  border-color:rgba(201,168,76,.25);
+  transform:translateY(-4px);
+}
+.tcard-stars{display:flex;gap:4px;margin-bottom:22px}
+.tcard-stars span{color:var(--gold);font-size:.9rem}
+.tcard-quote{
+  font-family:var(--ff-display);
+  font-size:1.1rem;font-weight:300;
+  line-height:1.75;color:var(--white);
+  letter-spacing:.03em;margin-bottom:26px;
+  font-style:italic;
+}
+.tcard-rule{width:30px;height:1px;background:rgba(201,168,76,.3);margin-bottom:22px}
+.tcard-author{display:flex;align-items:center;gap:14px}
+.tcard-avatar{
+  width:44px;height:44px;border-radius:50%;
+  overflow:hidden;border:1px solid var(--glass-border);flex-shrink:0;
+}
+.tcard-avatar img{width:100%;height:100%;object-fit:cover}
+.tcard-name{font-size:.75rem;letter-spacing:.1em;color:var(--white)}
+.tcard-role{font-size:.6rem;letter-spacing:.2em;color:var(--silver);margin-top:2px}
+
+/* ── Contact CTA ──────────────────────────────────────────────────── */
+#contact{
+  position:relative;overflow:hidden;padding:0;
+  min-height:clamp(420px,55vw,680px);
+  display:flex;align-items:center;justify-content:center;
+}
+.contact-bg{
+  position:absolute;inset:0;
+  background-image:url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1600&q=80&auto=format&fit=crop');
+  background-size:cover;background-position:center;
+}
+.contact-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(5,5,5,.92) 0%,rgba(5,5,5,.75) 100%);
+}
+.contact-glow{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:600px;height:300px;
+  background:radial-gradient(ellipse,rgba(201,168,76,.14),transparent 65%);
+  filter:blur(40px);pointer-events:none;
+}
+.contact-content{
+  position:relative;z-index:2;
+  text-align:center;padding:80px 30px;max-width:700px;
+}
+.contact-content .section-tag{margin-bottom:14px}
+.contact-content .section-title{font-size:clamp(2.2rem,5.5vw,4rem);margin-bottom:18px}
+.contact-content .section-sub{
+  margin:0 auto 44px;text-align:center;
+}
+.contact-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
+/* ── Footer ───────────────────────────────────────────────────────── */
+footer{
+  background:var(--charcoal);
+  border-top:1px solid var(--border);
+  padding:clamp(50px,7vw,90px) clamp(20px,5vw,60px) 40px;
+}
+.footer-inner{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;
+}
+.footer-brand .nav-logo{font-size:1.5rem;margin-bottom:18px}
+.footer-brand p{font-size:.72rem;color:var(--silver);line-height:1.85;max-width:260px;letter-spacing:.04em}
+.footer-social{display:flex;gap:12px;margin-top:24px}
+.social-btn{
+  width:36px;height:36px;border:1px solid var(--glass-border);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--silver);font-size:.75rem;letter-spacing:0;
+  transition:border-color .3s,color .3s;
+}
+.social-btn:hover{border-color:var(--gold);color:var(--gold)}
+.footer-col h4{
+  font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:22px;
+}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.footer-col ul a{
+  font-size:.72rem;color:var(--silver);letter-spacing:.05em;
+  transition:color .3s;
+}
+.footer-col ul a:hover{color:var(--white)}
+.footer-bottom{
+  max-width:1200px;margin:60px auto 0;
+  border-top:1px solid var(--border);padding-top:28px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.footer-bottom p{font-size:.62rem;color:rgba(168,168,160,.5);letter-spacing:.15em}
+
+/* ── Scrollbar ────────────────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,.3);border-radius:2px}
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media(max-width:900px){
+  .nav-links,.nav-cta{display:none}
+  .hamburger{display:flex}
+  .gcard:nth-child(1){grid-column:span 12;aspect-ratio:4/3}
+  .gcard:nth-child(2){grid-column:span 12;aspect-ratio:4/3}
+  .gcard:nth-child(3){grid-column:span 6;aspect-ratio:4/5}
+  .gcard:nth-child(4){grid-column:span 6;aspect-ratio:4/5}
+  .gcard:nth-child(5){grid-column:span 12;aspect-ratio:16/7}
+  .footer-inner{grid-template-columns:1fr 1fr}
+  #cursor,#cursor-ring{display:none}
+  body{cursor:auto}
+  button,a{cursor:pointer}
+}
+@media(max-width:600px){
+  .gallery-grid{gap:10px}
+  .gcard:nth-child(3){grid-column:span 12;aspect-ratio:4/3}
+  .gcard:nth-child(4){grid-column:span 12;aspect-ratio:4/3}
+  .footer-inner{grid-template-columns:1fr}
+  .hero-title{font-size:clamp(2.2rem,10vw,3.5rem)}
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-word">
+    <span>P</span><span>R</span><span>O</span><span>F</span><span>O</span><span>U</span><span>N</span><span>D</span>
+  </div>
+  <div class="loader-line"></div>
+  <p class="loader-sub">Photography Studio</p>
+</div>
+
+<!-- ── NAVBAR ────────────────────────────────────────────────────── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo"><em>P</em>ROFOUND</a>
+  <ul class="nav-links">
+    <li><a href="#gallery">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#stats">About</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book a Session</a>
+  <button class="hamburger" id="hamburger" aria-label="menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#gallery"   onclick="closeMobile()">Work</a>
+  <a href="#services"  onclick="closeMobile()">Services</a>
+  <a href="#stats"     onclick="closeMobile()">About</a>
+  <a href="#testimonials" onclick="closeMobile()">Reviews</a>
+  <a href="#contact"   onclick="closeMobile()">Book a Session</a>
+</div>
+
+<!-- ── HERO ──────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grain"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="hero-content">
+    <span class="hero-label">Award-Winning Photography Studio</span>
+    <h1 class="hero-title">Capturing Stories<br><em>Beyond the Lens</em></h1>
+    <p class="hero-sub">Where Every Frame Becomes a Timeless Memory</p>
+    <div class="hero-btns">
+      <a href="#gallery" class="btn-primary">Explore Our Work</a>
+      <a href="#contact" class="btn-outline">Book a Session</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span class="scroll-label">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── GALLERY ────────────────────────────────────────────────────── -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <div>
+      <span class="section-tag">Our Portfolio</span>
+      <h2 class="section-title">Visual <em>Stories</em></h2>
+      <p class="section-sub">Every photograph is a window into an unrepeatable moment.</p>
+    </div>
+    <a href="#" class="gallery-view-all reveal reveal-delay-2">View Full Portfolio →</a>
+  </div>
+
+  <div class="gallery-grid">
+    <div class="gcard reveal">
+      <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&q=80&auto=format&fit=crop" alt="Wedding"/>
+      <div class="gcard-overlay"><span class="gcard-label">Weddings</span></div>
+    </div>
+    <div class="gcard reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&q=80&auto=format&fit=crop" alt="Portrait"/>
+      <div class="gcard-overlay"><span class="gcard-label">Portraits</span></div>
+    </div>
+    <div class="gcard reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80&auto=format&fit=crop" alt="Events"/>
+      <div class="gcard-overlay"><span class="gcard-label">Events</span></div>
+    </div>
+    <div class="gcard reveal reveal-delay-3">
+      <img src="https://images.unsplash.com/photo-1504691342899-4d92b50853e1?w=900&q=80&auto=format&fit=crop" alt="Aerial"/>
+      <div class="gcard-overlay"><span class="gcard-label">Drone Aerial</span></div>
+    </div>
+    <div class="gcard reveal reveal-delay-4">
+      <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=900&q=80&auto=format&fit=crop" alt="Commercial"/>
+      <div class="gcard-overlay"><span class="gcard-label">Commercial</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ───────────────────────────────────────────────────── -->
+<section id="services">
+  <div class="services-inner">
+    <div class="services-header reveal">
+      <span class="section-tag">What We Offer</span>
+      <h2 class="section-title">Our <em>Services</em></h2>
+      <p class="section-sub">A full suite of visual storytelling crafted for individuals, brands, and events.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="scard reveal">
+        <div class="scard-icon">
+          <!-- Camera icon -->
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <span class="scard-num">01</span>
+        <h3>Photography</h3>
+        <p>Portrait, wedding, editorial, and commercial photography delivered with cinematic precision and artistic vision.</p>
+        <span class="scard-arrow">Explore <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      </div>
+
+      <div class="scard reveal reveal-delay-1">
+        <div class="scard-icon">
+          <!-- Video icon -->
+          <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+        <span class="scard-num">02</span>
+        <h3>Videography</h3>
+        <p>Cinematic short films, wedding films, and brand videos with Hollywood-grade colour grading and sound design.</p>
+        <span class="scard-arrow">Explore <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      </div>
+
+      <div class="scard reveal reveal-delay-2">
+        <div class="scard-icon">
+          <!-- Drone icon (plane) -->
+          <svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+        </div>
+        <span class="scard-num">03</span>
+        <h3>Drone Services</h3>
+        <p>Breathtaking aerial perspectives for real estate, events, and brand campaigns. FAA licensed & insured operators.</p>
+        <span class="scard-arrow">Explore <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      </div>
+
+      <div class="scard reveal reveal-delay-3">
+        <div class="scard-icon">
+          <!-- Social / share icon -->
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </div>
+        <span class="scard-num">04</span>
+        <h3>Social Media</h3>
+        <p>Content strategy, ongoing photo & video shoots, and full post production tailored for Instagram, TikTok, and beyond.</p>
+        <span class="scard-arrow">Explore <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ──────────────────────────────────────────────────────── -->
+<section id="stats">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <div class="stat-number"><span class="counter" data-target="840">0</span><span class="stat-plus">+</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-label">Projects Completed</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <div class="stat-number"><span class="counter" data-target="620">0</span><span class="stat-plus">+</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-label">Happy Clients</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <div class="stat-number"><span class="counter" data-target="280">0</span><span class="stat-plus">+</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-label">Events Covered</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <div class="stat-number"><span class="counter" data-target="8">0</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-label">Years of Excellence</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ───────────────────────────────────────────────── -->
+<section id="testimonials">
+  <div class="test-inner">
+    <div class="test-header reveal">
+      <span class="section-tag">Client Stories</span>
+      <h2 class="section-title">Words of <em>Praise</em></h2>
+      <p class="section-sub">The greatest compliment is when our work moves people to speak.</p>
+    </div>
+    <div class="test-grid">
+
+      <div class="tcard reveal">
+        <div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="tcard-quote">"Profound completely transformed how we see our wedding day. Every frame is a painting. We cry every time we look at the album."</p>
+        <div class="tcard-rule"></div>
+        <div class="tcard-author">
+          <div class="tcard-avatar">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80&auto=format&fit=crop" alt="Client"/>
+          </div>
+          <div>
+            <div class="tcard-name">Sophia & James Laurent</div>
+            <div class="tcard-role">Wedding, June 2024</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tcard reveal reveal-delay-1">
+        <div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="tcard-quote">"The drone footage of our product launch was unlike anything I've seen. Our social media engagement tripled. Worth every penny and more."</p>
+        <div class="tcard-rule"></div>
+        <div class="tcard-author">
+          <div class="tcard-avatar">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80&auto=format&fit=crop" alt="Client"/>
+          </div>
+          <div>
+            <div class="tcard-name">Marcus Chen</div>
+            <div class="tcard-role">Brand Director, NovaCo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tcard reveal reveal-delay-2">
+        <div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+        <p class="tcard-quote">"Their eye for light, composition, and emotion is unmatched. My portrait session felt effortless and the results are extraordinary."</p>
+        <div class="tcard-rule"></div>
+        <div class="tcard-author">
+          <div class="tcard-avatar">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80&auto=format&fit=crop" alt="Client"/>
+          </div>
+          <div>
+            <div class="tcard-name">Isabella Fontaine</div>
+            <div class="tcard-role">Portrait Client, 2024</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT CTA ─────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="contact-bg"></div>
+  <div class="contact-overlay"></div>
+  <div class="contact-glow"></div>
+  <div class="contact-content reveal">
+    <span class="section-tag">Let's Create Together</span>
+    <h2 class="section-title">Your Story<br>Deserves to Be <em>Told</em></h2>
+    <p class="section-sub">Whether it's a wedding, brand launch, or personal project — we'd love to be part of your story.</p>
+    <div class="contact-btns">
+      <a href="mailto:hello@profound.studio" class="btn-primary">Start a Conversation</a>
+      <a href="tel:+15550000000" class="btn-outline">Call Us Directly</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo"><em>P</em>ROFOUND</div>
+      <p>Award-winning photography and videography studio crafting timeless visual narratives across the globe.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn" aria-label="Instagram">IG</a>
+        <a href="#" class="social-btn" aria-label="TikTok">TK</a>
+        <a href="#" class="social-btn" aria-label="YouTube">YT</a>
+        <a href="#" class="social-btn" aria-label="Pinterest">PT</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Photography</a></li>
+        <li><a href="#services">Videography</a></li>
+        <li><a href="#services">Drone Aerial</a></li>
+        <li><a href="#services">Social Media</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Studio</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Portfolio</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:hello@profound.studio">hello@profound.studio</a></li>
+        <li><a href="tel:+15550000000">+1 (555) 000-0000</a></li>
+        <li><a href="#">Studio Visits</a></li>
+        <li><a href="#">Book Online</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Profound Photography Studio. All rights reserved.</p>
+    <p>Privacy Policy · Terms of Service</p>
+  </div>
+</footer>
+
+<script>
+/* ── Loader ─────────────────────────────────────────────────────── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2200);
+});
+
+/* ── Custom Cursor ───────────────────────────────────────────────── */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+function animCursor(){
+  rx += (mx-rx)*.15; ry += (my-ry)*.15;
+  if(cur) { cur.style.left=mx+'px'; cur.style.top=my+'px'; }
+  if(ring){ ring.style.left=rx+'px'; ring.style.top=ry+'px'; }
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+/* ── Navbar scroll ───────────────────────────────────────────────── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+}, {passive:true});
+
+/* ── Mobile menu ─────────────────────────────────────────────────── */
+const ham = document.getElementById('hamburger');
+const mob = document.getElementById('mobileMenu');
+ham.addEventListener('click', () => {
+  ham.classList.toggle('open');
+  mob.classList.toggle('open');
+  document.body.style.overflow = mob.classList.contains('open') ? 'hidden' : '';
+});
+function closeMobile(){
+  ham.classList.remove('open');
+  mob.classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* ── Scroll Reveal ───────────────────────────────────────────────── */
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12, rootMargin:'0px 0px -40px 0px' });
+reveals.forEach(el => io.observe(el));
+
+/* ── Animated Counters ───────────────────────────────────────────── */
+function animateCounter(el){
+  const target = +el.dataset.target;
+  const dur = 2000;
+  const step = 16;
+  const inc = target / (dur/step);
+  let cur = 0;
+  const t = setInterval(()=>{
+    cur = Math.min(cur+inc, target);
+    el.textContent = Math.floor(cur);
+    if(cur>=target) clearInterval(t);
+  }, step);
+}
+const counters = document.querySelectorAll('.counter');
+const cio = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && !e.target.dataset.counted){
+      e.target.dataset.counted='1';
+      animateCounter(e.target);
+    }
+  });
+},{threshold:0.5});
+counters.forEach(c=>cio.observe(c));
+
+/* ── Subtle Hero Parallax ────────────────────────────────────────── */
+const heroBg = document.querySelector('.hero-bg');
+window.addEventListener('scroll', ()=>{
+  if(!heroBg) return;
+  const s = window.scrollY;
+  heroBg.style.transform = `scale(1.08) translateY(${s*0.22}px)`;
+},{passive:true});
+</script>
+</body>
+</html>
